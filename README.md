@@ -29,11 +29,11 @@ fileconfigs: [
 `awayfl.config.js` contains many additional configs (documented inline) that can be applied either global or locally to individual test SWFs.
 
 ## Preview ##
-To run a preview of your SWFs, start up the webpack development server
+To run a preview of your SWFs, start up the Vite development server
 ```shell
 npm start
 ```
-Once compilation is complete, you can view your SWFs through the links at http://localhost. Updating SWFs or any files in  `/src` will auto-reload the browser. However, any changes to `awayfl.config.js` will require a restart.
+Once compilation is complete, you can view your SWFs through the links at http://localhost:8080. Updating SWFs or any files in  `/src` will auto-reload the browser. However, any changes to `awayfl.config.js` will require a restart.
 
 ## Publishing ##
 Once you are ready to publish a version of your game(s) for QA, you can create a new version by calling the following:
