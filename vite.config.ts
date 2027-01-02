@@ -374,6 +374,15 @@ export default defineConfig(({ mode }) => {
 		resolve: { preserveSymlinks: false },
 		plugins: [
 			{
+				// mark TS es5 classes pure, as the old rollup config did, so unused classes tree-shake
+				name: 'pure-classes',
+				enforce: 'pre' as const,
+				transform(code: string) {
+					if (!code.includes('@class')) return null;
+					return { code: code.replace(/\/\*\* @class \*\//g, '/*@__PURE__*/'), map: null };
+				},
+			},
+			{
 				// tsconfig targets es5 (as ts-loader did), so compile .ts to es5; arrow functions can't be used with `new`
 				name: 'ts-es5',
 				transform(code: string, id: string) {
