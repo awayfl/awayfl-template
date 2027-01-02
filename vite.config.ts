@@ -440,7 +440,8 @@ export default defineConfig(({ mode }) => {
 			awayflDevServer(),
 		],
 		server: {
-			port: 8080,
+			port: 80,
+			strictPort: true,
 		},
 		build: {
 			outDir: path.join(root, 'bin'),
