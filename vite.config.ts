@@ -41,24 +41,9 @@ function getConfig(fileconfig: any, config: any) {
 	return newConfig;
 }
 
-// collect js-functions found in config and replace them with string-ids
-function collectAndReplaceFunctions(collectedFunctions: any, obj: any, p = ""): any {
-	if (typeof obj === "object" && obj !== null) {
-		for (const key in obj) {
-			if (typeof obj[key] === "function") {
-				collectedFunctions[p + key] = obj[key];
-				obj[key] = "___" + p + key;
-			} else {
-				collectedFunctions = collectAndReplaceFunctions(collectedFunctions, obj[key], p + key);
-			}
-		}
-	}
-	return collectedFunctions;
-}
-
 // Same config handling as the old webpack build
 function loadConfig(isProd: boolean) {
-	const config = cloneConfig(requireUncached(path.join(root, 'awayfl.config.js')));
+	const config = JSON.parse(JSON.stringify(requireUncached(path.join(root, 'awayfl.config.js'))));
 
 	// force some configs dependant on prod and dev
 	config.rt_debug = isProd ? false : config.rt_debug;
@@ -76,45 +61,13 @@ function loadConfig(isProd: boolean) {
 	return config;
 }
 
-// awayfl.config.js may hold functions, so clone it (keeping functions) on each load
 function requireUncached(file: string) {
 	delete require.cache[require.resolve(file)];
 	return require(file);
 }
 
-function cloneConfig(obj: any): any {
-	if (Array.isArray(obj)) return obj.map(cloneConfig);
-	if (obj && typeof obj === 'object') {
-		const out: any = {};
-		for (const key in obj) out[key] = cloneConfig(obj[key]);
-		return out;
-	}
-	return obj;
-}
-
 function runtimeCode(config: any, configForHTML: any) {
-	const collectedFunctions = collectAndReplaceFunctions({}, configForHTML);
-	const configStr = "\nconfig = " + JSON.stringify(configForHTML, null, 4) + ";\n";
-	let js = "";
-	if (Object.keys(collectedFunctions).length > 0) {
-		js = "\nlet allFunctions = {};\n";
-		for (const key in collectedFunctions) {
-			js += "allFunctions['" + key + "'] = " + collectedFunctions[key].toString() + ";\n";
-		}
-		js += configStr;
-		js += "\nlet connectConfigToFunctions =" + (function (obj: any) {
-			for (var key in obj) {
-				if (typeof obj[key] == "string" && obj[key].indexOf("___") === 0) {
-					obj[key] = (allFunctions as any)[obj[key].replace("___", "")];
-				}
-				if (typeof obj[key] == "object")
-					connectConfigToFunctions(obj[key]);
-			}
-		}).toString() + ";\n";
-		js += "\nconnectConfigToFunctions(config);\n";
-	} else {
-		js += configStr;
-	}
+	let js = "\nconfig = " + JSON.stringify(configForHTML, null, 4) + ";\n";
 
 	// code to overwrite config by URLSearchParams
 	if (config.allowURLSearchParams) {
@@ -147,9 +100,6 @@ function runtimeCode(config: any, configForHTML: any) {
 	}
 	return js;
 }
-
-declare const allFunctions: any;
-declare function connectConfigToFunctions(obj: any): void;
 
 // Copies static files and writes index.html + per-SWF html files
 let licenseText = '';
