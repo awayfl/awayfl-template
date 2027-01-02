@@ -26,10 +26,10 @@ fileconfigs: [
     },
 ],
 ```
-`awayfl.config.js` contains many additional configs (documented inline) that can be applied either global or locally to individual test SWFs.
+`awayfl.config.js` contains many additional configs (documented inline) that can be applied either global or locally to individual test SWFs. Config values must be JSON-serialisable: functions and `undefined` values are dropped.
 
 ## Preview ##
-To run a preview of your SWFs, start up the webpack development server
+To run a preview of your SWFs, start up the Vite development server
 ```shell
 npm start
 ```
